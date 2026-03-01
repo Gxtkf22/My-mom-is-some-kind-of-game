@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расскажи о маме 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:#e8417a; --pink:#f7a8c4; --cream:#fff9f5;
+    --purple:#9b5de5; --green:#4caf7d; --peach:#f4976c;
+    --sky:#6ec6f0; --gold:#d4a855; --dark:#3a1a2e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:linear-gradient(160deg,#fce4ec 0%,#f8bbd0 20%,#e1bee7 50%,#f3e5f5 75%,#fce4ec 100%);
+    background-attachment:fixed; min-height:100vh; overflow-x:hidden;
+  }
+
+  /* Petals */
+  .petal{position:fixed;width:11px;height:17px;border-radius:50% 0 50% 0;opacity:.45;animation:fall linear infinite;pointer-events:none;z-index:0;}
+  @keyframes fall{0%{transform:translateY(-60px) rotate(0deg);opacity:.55;}100%{transform:translateY(110vh) rotate(800deg);opacity:0;}}
+
+  .container{max-width:980px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1;}
+
+  /* Header */
+  header{text-align:center;padding:28px 0 18px;}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3.4rem);color:var(--rose);text-shadow:2px 2px 0 #fff,4px 4px 12px rgba(232,65,122,.18);line-height:1.1;margin-bottom:6px;}
+  .subtitle{font-size:1.05rem;color:var(--purple);font-weight:700;letter-spacing:1px;}
+  .march-badge{display:inline-block;background:linear-gradient(135deg,var(--rose),var(--purple));color:white;font-weight:900;font-size:.95rem;padding:5px 18px;border-radius:50px;letter-spacing:2px;margin-bottom:10px;}
+
+  /* Word cloud */
+  .word-cloud-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--dark);margin:22px 0 14px;font-style:italic;}
+  .word-cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:4px 0 8px;}
+  .word-tag{font-family:'Playfair Display',serif;font-weight:700;padding:7px 20px;border-radius:50px;color:white;animation:tagPop .5s cubic-bezier(.34,1.56,.64,1) both;white-space:nowrap;}
+  @keyframes tagPop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+
+  /* Card */
+  .card{background:rgba(255,255,255,.87);backdrop-filter:blur(12px);border-radius:24px;padding:26px 28px;box-shadow:0 8px 32px rgba(232,65,122,.11),0 2px 8px rgba(0,0,0,.05);border:1px solid rgba(255,255,255,.85);margin-bottom:22px;}
+  .card-title{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+  /* Buttons */
+  .btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;padding:12px 26px;border:none;border-radius:50px;cursor:pointer;transition:transform .15s,box-shadow .15s;letter-spacing:.4px;}
+  .btn:disabled{opacity:.42;cursor:default;transform:none!important;}
+  .btn:not(:disabled):active{transform:scale(.97);}
+  .btn-rose  {background:linear-gradient(135deg,var(--rose),#c2185b);  color:#fff;box-shadow:0 4px 15px rgba(232,65,122,.35);}
+  .btn-purple{background:linear-gradient(135deg,var(--purple),#6a1b9a);color:#fff;box-shadow:0 4px 15px rgba(155,93,229,.35);}
+  .btn-green {background:linear-gradient(135deg,var(--green),#2e7d52); color:#fff;box-shadow:0 4px 15px rgba(76,175,125,.35);}
+  .btn-gold  {background:linear-gradient(135deg,var(--gold),#b8860b);  color:#fff;box-shadow:0 4px 15px rgba(212,168,85,.35);}
+  .btn-sky   {background:linear-gradient(135deg,var(--sky),#1565c0);   color:#fff;box-shadow:0 4px 15px rgba(110,198,240,.45);}
+  .btn-rose:not(:disabled):hover  {box-shadow:0 6px 20px rgba(232,65,122,.5); transform:translateY(-1px);}
+  .btn-purple:not(:disabled):hover{box-shadow:0 6px 20px rgba(155,93,229,.5); transform:translateY(-1px);}
+  .btn-green:not(:disabled):hover {box-shadow:0 6px 20px rgba(76,175,125,.5); transform:translateY(-1px);}
+  .btn-gold:not(:disabled):hover  {box-shadow:0 6px 20px rgba(212,168,85,.5); transform:translateY(-1px);}
+  .btn-sky:not(:disabled):hover   {box-shadow:0 6px 20px rgba(110,198,240,.6);transform:translateY(-1px);}
+
+  /* Inputs */
+  input[type="text"],input[type="number"]{font-family:'Nunito',sans-serif;font-size:1.05rem;padding:11px 20px;border:2px solid var(--pink);border-radius:50px;outline:none;background:var(--cream);color:var(--dark);transition:border-color .2s,box-shadow .2s;}
+  input[type="text"]:focus,input[type="number"]:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,65,122,.13);}
+  input[type="number"]{width:90px;text-align:center;}
+  input[type="text"]{width:240px;}
+  .input-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  .err-msg{color:var(--rose);font-size:.88rem;margin-top:8px;text-align:center;display:none;}
+
+  /* Instructions */
+  #instructions{border-left:5px solid var(--rose);}
+  #instructions h3{font-family:'Playfair Display',serif;color:var(--rose);font-size:1.2rem;margin-bottom:10px;}
+  #instructions ol{padding-left:20px;color:var(--dark);line-height:1.95;font-size:.95rem;}
+
+  /* Progress */
+  .progress-wrap{background:rgba(232,65,122,.12);border-radius:50px;height:10px;overflow:hidden;margin-bottom:5px;}
+  .progress-bar{background:linear-gradient(90deg,var(--rose),var(--purple));height:100%;border-radius:50px;transition:width .5s;}
+  .progress-label{font-size:.88rem;color:var(--purple);font-weight:700;text-align:right;}
+
+  /* Wheel */
+  #wheelSection{display:flex;flex-direction:column;align-items:center;gap:18px;}
+  .wheel-wrapper{position:relative;width:340px;height:340px;}
+  canvas#wheelCanvas{width:340px;height:340px;border-radius:50%;box-shadow:0 8px 40px rgba(232,65,122,.22),0 0 0 6px white,0 0 0 8px var(--pink);}
+  .pointer{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:36px solid var(--rose);filter:drop-shadow(0 3px 6px rgba(232,65,122,.5));z-index:10;}
+  .pointer::after{content:'';position:absolute;top:-40px;left:-10px;width:20px;height:12px;background:var(--rose);border-radius:10px 10px 0 0;}
+  .wheel-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .cur-bar{text-align:center;font-size:1.15rem;color:var(--dark);font-weight:700;}
+  .cur-bar span{color:var(--rose);font-size:1.35rem;}
+
+  /* Question */
+  #questionCard{display:none;text-align:center;}
+  #questionCard.pop{animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes popIn{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+  .sector-badge{display:inline-block;background:var(--rose);color:white;border-radius:50px;padding:5px 18px;font-size:.85rem;font-weight:700;letter-spacing:1px;margin-bottom:12px;text-transform:uppercase;}
+  #questionCard h3{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--dark);margin-bottom:18px;line-height:1.3;}
+  .answers-grid{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .answer-btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:1.05rem;padding:13px 28px;border:3px solid var(--pink);border-radius:50px;background:white;color:var(--dark);cursor:pointer;transition:all .2s;min-width:155px;}
+  .answer-btn:hover{background:var(--rose);border-color:var(--rose);color:white;transform:translateY(-2px);box-shadow:0 6px 20px rgba(232,65,122,.3);}
+
+  /* Result */
+  #resultBubble{display:none;}
+  #resultBubble.show{animation:slideIn .5s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes slideIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+  .result-inner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;padding:16px 20px;background:linear-gradient(135deg,rgba(253,232,240,.95),rgba(243,229,245,.95));border-radius:18px;border:2px solid var(--pink);margin-bottom:16px;}
+  .avatar{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;flex-shrink:0;border:3px solid white;box-shadow:0 4px 12px rgba(232,65,122,.18);}
+  .result-name{font-weight:800;font-size:1.05rem;color:var(--rose);margin-bottom:2px;}
+  .result-answer{font-size:1.15rem;color:var(--dark);font-family:'Playfair Display',serif;}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;}
+  table#resultsTable{width:100%;border-collapse:collapse;font-size:.93rem;}
+  table#resultsTable th{background:var(--rose);color:white;padding:9px 13px;text-align:left;font-weight:700;font-size:.88rem;letter-spacing:.4px;}
+  table#resultsTable th:first-child{border-radius:10px 0 0 0;}
+  table#resultsTable th:last-child{border-radius:0 10px 0 0;}
+  table#resultsTable td{padding:9px 13px;border-bottom:1px solid rgba(232,65,122,.1);color:var(--dark);}
+  table#resultsTable tr:nth-child(even) td{background:rgba(253,232,240,.35);}
+  table#resultsTable tr:hover td{background:rgba(232,65,122,.06);}
+
+  #finishRow{text-align:center;margin-bottom:22px;}
+
+  /* Final */
+  #finalSection{display:none;text-align:center;}
+  .bouquet{font-size:4.5rem;line-height:1;margin:8px 0;animation:bloom 2.2s ease infinite alternate;}
+  @keyframes bloom{0%{transform:scale(1) rotate(-3deg)}100%{transform:scale(1.08) rotate(3deg)}}
+  .final-call{font-size:1.55rem;font-weight:900;color:var(--rose);font-family:'Playfair Display',serif;margin:14px 0 8px;text-shadow:1px 1px 0 rgba(255,255,255,.8);}
+  .final-sub{font-size:1.05rem;color:var(--purple);font-weight:700;}
+
+  .hidden{display:none!important;}
+  @media(max-width:600px){.wheel-wrapper{width:280px;height:280px;}canvas#wheelCanvas{width:280px;height:280px;}}
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+<div class="container">
+
+  <header>
+    <div class="march-badge">8 МАРТА</div>
+    <h1>Расскажи о маме 🌸</h1>
+    <p class="subtitle">Интерактивная игра для всего класса</p>
+  </header>
+
+  <!-- Instructions -->
+  <div class="card" id="instructions">
+    <h3>Как играем</h3>
+    <ol>
+      <li><strong>Учитель</strong> вводит количество играющих детей в классе и нажимает «Начать игру».</li>
+      <li>Первый ученик вводит своё имя и нажимает «Вперёд».</li>
+      <li>Нажми <strong>«▶ Запустить»</strong> — стрелка начнёт крутиться.</li>
+      <li>Нажми <strong>«⏹ Остановить»</strong> — стрелка укажет на сектор с темой.</li>
+      <li>Выбери <em>один</em> вариант ответа, который лучше всего подходит твоей маме.</li>
+      <li>Ответ появится в таблице класса — передай очередь следующему ученику!</li>
+      <li><strong>Учитель</strong>, когда все дети ответили, нажимает кнопку <strong>«Завершить показ»</strong> — появится финальное поздравление для всего класса.</li>
+    </ol>
+  </div>
+
+  <!-- Teacher Setup -->
+  <div class="card" id="setupSection">
+    <div class="card-title">Настройка (для учителя)</div>
+    <div class="input-row">
+      <label style="font-weight:700;color:var(--dark);">Детей в классе:</label>
+      <input type="number" id="totalInput" value="20" min="1" max="30"/>
+      <button class="btn btn-rose" onclick="startGame()">Начать игру 🌺</button>
+    </div>
+    <p class="err-msg" id="setupErr">Введите число от 1 до 30!</p>
+  </div>
+
+  <!-- Name Entry -->
+  <div class="card hidden" id="nameSection">
+    <div class="card-title" style="justify-content:center;font-size:1.5rem;">Введи своё имя</div>
+    <div style="max-width:440px;margin:0 auto 18px;">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label"><span id="doneCount">0</span> / <span id="totalCount">0</span> ответили</div>
+    </div>
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="Твоё имя..." maxlength="30"/>
+      <button class="btn btn-rose" onclick="startStudent()">Вперёд 🌺</button>
+    </div>
+    <p class="err-msg" id="nameErr">Пожалуйста, введи своё имя!</p>
+  </div>
+
+  <!-- Wheel -->
+  <div class="card hidden" id="wheelSection">
+    <div class="cur-bar" style="margin-bottom:14px;">Крутит колесо: <span id="studentNameDisplay"></span></div>
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="340" height="340"></canvas>
+    </div>
+    <div class="wheel-controls" style="margin-top:18px;">
+      <button class="btn btn-rose"   id="btnSpin" onclick="spinWheel()">▶ Запустить</button>
+      <button class="btn btn-purple" id="btnStop" onclick="stopWheel()" disabled>⏹ Остановить</button>
+      <button class="btn btn-gold"   onclick="confirmReset()">↺ Сбросить всё</button>
+    </div>
+  </div>
+
+  <!-- Question -->
+  <div class="card" id="questionCard">
+    <div class="sector-badge" id="sectorLabel"></div>
+    <h3 id="questionText"></h3>
+    <div class="answers-grid" id="answersGrid"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="card" id="resultBubble">
+    <div class="result-inner" id="resultInner"></div>
+    <div style="text-align:center;">
+      <button class="btn btn-green" onclick="nextStudent()">Следующий ученик 👉</button>
+    </div>
+  </div>
+
+  <!-- Finish -->
+  <div id="finishRow" class="hidden">
+    <button class="btn btn-sky" onclick="finishGame()" style="font-size:1.1rem;padding:14px 38px;">
+      🌸 Завершить показ
+    </button>
+  </div>
+
+  <!-- Results Table -->
+  <div class="card" id="tableSection">
+    <div class="card-title">Ответы класса</div>
+    <div class="table-wrap">
+      <table id="resultsTable">
+        <thead><tr><th>#</th><th>Ученик</th><th>Тема</th><th>Моя мама...</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <p style="text-align:center;margin-top:14px;color:#bbb;font-size:.9rem;" id="emptyMsg">
+      Ещё нет ответов — начните игру!
+    </p>
+  </div>
+
+  <!-- Final -->
+  <div class="card" id="finalSection">
+    <div class="bouquet">💐🌸🌹🌷💮🌺</div>
+    <div class="final-call">Берегите и любите своих мам!</div>
+    <div class="final-sub" style="margin-top:8px;">С праздником 8 марта! 🌸</div>
+    <div class="word-cloud-title">Наши мамы такие...</div>
+    <div class="word-cloud" id="wordCloud"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── Sectors with varied questions ──────────────────────────────
+const sectors = [
+  {
+    label: "Настроение",
+    color: "#e8417a",
+    question: "Твоя мама дома какая?",
+    answers: ["Весёлая", "Озорная", "Жизнерадостная"]
+  },
+  {
+    label: "Сердце",
+    color: "#9b5de5",
+    question: "Твоя мама по характеру какая?",
+    answers: ["Добрая", "Нежная", "Отзывчивая"]
+  },
+  {
+    label: "Волшебство",
+    color: "#f4976c",
+    question: "Твоя мама на кухне какая?",
+    answers: ["Искусная", "Творческая", "Волшебная"]
+  },
+  {
+    label: "Сила",
+    color: "#4caf7d",
+    question: "Твоя мама в трудную минуту какая?",
+    answers: ["Смелая", "Стойкая", "Надёжная"]
+  },
+  {
+    label: "Душа",
+    color: "#6ec6f0",
+    question: "Твоя мама с друзьями и близкими какая?",
+    answers: ["Щедрая", "Внимательная", "Душевная"]
+  },
+  {
+    label: "Мечта",
+    color: "#d4a855",
+    question: "Твоя мама в своих увлечениях какая?",
+    answers: ["Увлечённая", "Талантливая", "Вдохновляющая"]
+  }
+];
+
+// Mapping answers to adjective form for the result phrase
+const toAdjective = {
+  "Весёлая":"весёлая","Озорная":"озорная","Жизнерадостная":"жизнерадостная",
+  "Добрая":"добрая","Нежная":"нежная","Отзывчивая":"отзывчивая",
+  "Искусная":"искусная","Творческая":"творческая","Волшебная":"волшебная",
+  "Смелая":"смелая","Стойкая":"стойкая","Надёжная":"надёжная",
+  "Щедрая":"щедрая","Внимательная":"внимательная","Душевная":"душевная",
+  "Увлечённая":"увлечённая","Талантливая":"талантливая","Вдохновляющая":"вдохновляющая"
+};
+
+const AVATARS = ["🧒","👧","🧑","👦","🧒","👩‍🎓","🧑‍🎨","👩‍🏫","🧑‍💻","🌟","🌺","🦋"];
+
+// ─── State ────────────────────────────────────────────────────────
+let totalStudents = 20, currentName = "", results = [];
+let spinning = false, animId = null, speed = 0, currentAngle = 0;
+
+// ─── Web Audio (tick & ding only) ────────────────────────────────
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// ─── Tick sound (wheel spinning) ─────────────────────────────────
+function playTick() {
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = 900 + Math.random()*200;
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.07);
+  } catch(e) {}
+}
+
+function playDing() {
+  try {
+    const ctx = getAudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, ctx.currentTime + i*0.12);
+      g.gain.linearRampToValueAtTime(0.2, ctx.currentTime + i*0.12 + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.12 + 0.7);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i*0.12); o.stop(ctx.currentTime + i*0.12 + 0.75);
+    });
+  } catch(e) {}
+}
+
+// ─── Canvas / Wheel ───────────────────────────────────────────────
+const canvas = document.getElementById("wheelCanvas");
+const ctx2 = canvas.getContext("2d");
+const N = sectors.length, sliceAngle = (2*Math.PI)/N;
+
+function drawWheel(angle) {
+  const cx=canvas.width/2, cy=canvas.height/2, r=cx-6;
+  ctx2.clearRect(0,0,canvas.width,canvas.height);
+  for (let i=0;i<N;i++) {
+    const s=angle+i*sliceAngle, e=s+sliceAngle;
+    ctx2.beginPath(); ctx2.moveTo(cx,cy); ctx2.arc(cx,cy,r,s,e); ctx2.closePath();
+    ctx2.fillStyle=sectors[i].color; ctx2.fill();
+    ctx2.strokeStyle="white"; ctx2.lineWidth=3; ctx2.stroke();
+    ctx2.save(); ctx2.translate(cx,cy); ctx2.rotate(s+sliceAngle/2);
+    ctx2.textAlign="right"; ctx2.fillStyle="white"; ctx2.font="bold 14px Nunito,sans-serif";
+    ctx2.shadowColor="rgba(0,0,0,.3)"; ctx2.shadowBlur=3;
+    ctx2.fillText(sectors[i].label, r-12, 5); ctx2.restore();
+  }
+  ctx2.beginPath(); ctx2.arc(cx,cy,28,0,2*Math.PI);
+  ctx2.fillStyle="white"; ctx2.fill(); ctx2.strokeStyle="#f7a8c4"; ctx2.lineWidth=4; ctx2.stroke();
+  ctx2.font="22px serif"; ctx2.textAlign="center"; ctx2.textBaseline="middle"; ctx2.shadowBlur=0;
+  ctx2.fillText("🌸",cx,cy);
+}
+drawWheel(0);
+
+// ─── Spin ─────────────────────────────────────────────────────────
+let lastTickAngle = 0;
+const TICK_INTERVAL = sliceAngle / 3;
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById("btnSpin").disabled=true;
+  document.getElementById("btnStop").disabled=false;
+  document.getElementById("questionCard").style.display="none";
+  document.getElementById("resultBubble").style.display="none";
+  speed = 0.15 + Math.random()*0.1;
+  lastTickAngle = currentAngle;
+  (function go(){
+    currentAngle += speed;
+    // Tick sound at sector boundaries
+    if (Math.abs(currentAngle - lastTickAngle) >= TICK_INTERVAL) {
+      playTick();
+      lastTickAngle = currentAngle;
+    }
+    drawWheel(currentAngle);
+    if (spinning) animId = requestAnimationFrame(go);
+  })();
+}
+
+function stopWheel() {
+  if (!spinning) return;
+  spinning = false;
+  document.getElementById("btnStop").disabled=true;
+  cancelAnimationFrame(animId);
+  (function decel(){
+    speed *= 0.967; currentAngle += speed;
+    if (Math.abs(currentAngle - lastTickAngle) >= TICK_INTERVAL) {
+      playTick();
+      lastTickAngle = currentAngle;
+    }
+    drawWheel(currentAngle);
+    if (speed > 0.003) { animId = requestAnimationFrame(decel); }
+    else {
+      let norm = ((3*Math.PI/2 - currentAngle) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+      const idx = Math.floor(norm / sliceAngle) % N;
+      playDing();
+      showQuestion(idx);
+      document.getElementById("btnSpin").disabled=false;
+    }
+  })();
+}
+
+// ─── Game flow ────────────────────────────────────────────────────
+function startGame() {
+  const v = parseInt(document.getElementById("totalInput").value);
+  if (!v||v<1||v>30){ document.getElementById("setupErr").style.display="block"; return; }
+  document.getElementById("setupErr").style.display="none";
+  totalStudents = v;
+  document.getElementById("setupSection").classList.add("hidden");
+  document.getElementById("nameSection").classList.remove("hidden");
+  document.getElementById("finishRow").classList.remove("hidden");
+  updateProgress();
+}
+
+function startStudent() {
+  const inp = document.getElementById("nameInput");
+  const name = inp.value.trim();
+  if (!name){ document.getElementById("nameErr").style.display="block"; return; }
+  document.getElementById("nameErr").style.display="none";
+  currentName = name;
+  document.getElementById("studentNameDisplay").textContent = name;
+  document.getElementById("nameSection").classList.add("hidden");
+  document.getElementById("wheelSection").classList.remove("hidden");
+  document.getElementById("questionCard").style.display="none";
+  document.getElementById("resultBubble").style.display="none";
+  document.getElementById("btnSpin").disabled=false;
+  document.getElementById("btnStop").disabled=true;
+  inp.value="";
+}
+
+function showQuestion(idx) {
+  const s = sectors[idx];
+  document.getElementById("sectorLabel").textContent = s.label;
+  document.getElementById("questionText").textContent = s.question;
+  const grid = document.getElementById("answersGrid"); grid.innerHTML="";
+  s.answers.forEach(ans => {
+    const b = document.createElement("button"); b.className="answer-btn"; b.textContent=ans;
+    b.onclick = () => selectAnswer(ans, s.label, s.color); grid.appendChild(b);
+  });
+  const card = document.getElementById("questionCard");
+  card.style.display="block"; card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+}
+
+function selectAnswer(answer, topic, color) {
+  document.getElementById("questionCard").style.display="none";
+  const adj = toAdjective[answer] || answer.toLowerCase();
+  const avatar = AVATARS[(currentName.charCodeAt(0)||0) % AVATARS.length];
+  document.getElementById("resultInner").innerHTML = `
+    <div class="avatar" style="background:${color};">${avatar}</div>
+    <div>
+      <div class="result-name">${currentName}</div>
+      <div class="result-answer">Моя мама <strong>${adj}</strong>!</div>
+    </div>`;
+  const b = document.getElementById("resultBubble");
+  b.style.display="block"; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+  results.push({name:currentName, topic, answer:adj});
+  updateTable(); updateProgress();
+}
+
+function nextStudent() {
+  document.getElementById("resultBubble").style.display="none";
+  document.getElementById("wheelSection").classList.add("hidden");
+  document.getElementById("nameSection").classList.remove("hidden");
+  spinning=false; speed=0;
+  document.getElementById("btnSpin").disabled=false;
+  document.getElementById("btnStop").disabled=true;
+}
+
+function updateProgress() {
+  const done=results.length, pct=Math.min(100,Math.round(done/totalStudents*100));
+  document.getElementById("doneCount").textContent=done;
+  document.getElementById("totalCount").textContent=totalStudents;
+  document.getElementById("progressBar").style.width=pct+"%";
+}
+
+function updateTable() {
+  document.getElementById("emptyMsg").style.display=results.length?"none":"block";
+  document.getElementById("tableBody").innerHTML=results.map((r,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.topic}</td>
+      <td>Моя мама <strong>${r.answer}</strong></td>
+    </tr>`).join("");
+}
+
+function finishGame() {
+  if (results.length===0){ alert("Ещё никто не ответил!"); return; }
+  if (!confirm(`Завершить показ? Ответило ${results.length} из ${totalStudents} учеников.`)) return;
+  ["wheelSection","nameSection"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("questionCard").style.display="none";
+  document.getElementById("resultBubble").style.display="none";
+  document.getElementById("finishRow").classList.add("hidden");
+  document.getElementById("finalSection").style.display="block";
+  spinning=false; cancelAnimationFrame(animId);
+  buildWordCloud();
+}
+
+function buildWordCloud() {
+  // Count word frequencies
+  const freq = {};
+  results.forEach(r => { freq[r.answer] = (freq[r.answer]||0) + 1; });
+
+  // Sort by frequency descending
+  const sorted = Object.entries(freq).sort((a,b) => b[1]-a[1]);
+  const maxCount = sorted[0][1];
+
+  // Tag colors — cycle through sector colors
+  const tagColors = ["#e8417a","#9b5de5","#f4976c","#4caf7d","#6ec6f0","#d4a855","#c2185b","#6a1b9a","#2e7d52","#1565c0"];
+
+  const cloud = document.getElementById("wordCloud");
+  cloud.innerHTML = "";
+
+  sorted.forEach(([word, count], i) => {
+    const tag = document.createElement("span");
+    tag.className = "word-tag";
+    // Font size scales with frequency: min 1rem, max 2.2rem
+    const minSize = 1.0, maxSize = 2.2;
+    const size = maxCount === 1
+      ? 1.4
+      : minSize + (maxSize - minSize) * (count - 1) / (maxCount - 1);
+    tag.style.fontSize = size + "rem";
+    tag.style.background = tagColors[i % tagColors.length];
+    tag.style.animationDelay = (i * 0.1) + "s";
+    // Show word + count if more than 1
+    tag.textContent = count > 1 ? `${word} ×${count}` : word;
+    cloud.appendChild(tag);
+  });
+}
+
+function confirmReset() {
+  if (!confirm("Сбросить ВСЕ результаты и начать заново?")) return;
+  results=[]; spinning=false; speed=0; currentAngle=0;
+  cancelAnimationFrame(animId); drawWheel(0); updateTable();
+  document.getElementById("finalSection").style.display="none";
+  document.getElementById("questionCard").style.display="none";
+  document.getElementById("resultBubble").style.display="none";
+  document.getElementById("finishRow").classList.add("hidden");
+  ["wheelSection","nameSection"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("setupSection").classList.remove("hidden");
+  document.getElementById("nameInput").value="";
+}
+
+document.getElementById("nameInput").addEventListener("keydown",e=>{ if(e.key==="Enter") startStudent(); });
+document.getElementById("totalInput").addEventListener("keydown",e=>{ if(e.key==="Enter") startGame(); });
+
+// ─── Petals ───────────────────────────────────────────────────────
+(function(){
+  const colors=["#f7a8c4","#e8417a","#b39ddb","#f4976c","#fde8f0","#d4a855"];
+  const wrap=document.getElementById("petals");
+  for(let i=0;i<20;i++){
+    const p=document.createElement("div"); p.className="petal";
+    p.style.cssText=`left:${Math.random()*100}vw;background:${colors[i%colors.length]};
+      animation-duration:${7+Math.random()*11}s;animation-delay:${Math.random()*12}s;
+      transform:rotate(${Math.random()*360}deg)`;
+    wrap.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
